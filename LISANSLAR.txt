@@ -6,6 +6,8 @@ Yüz bölgeleri (model/ayristirma-*.bin): face-parsing ResNet18 — https://gith
 Arka plan (model/arkaplan-*.bin): IS-Net general use, DIS — https://github.com/xuebinqin/DIS (ONNX: https://github.com/danielgatis/rembg)
   Ağırlıklar int8'e dönüştürüldü.
 Çalıştırma (ort/): ONNX Runtime Web — https://github.com/microsoft/onnxruntime
+HEIC açma (heif/): libheif-js, içinde libheif ve libde265 — https://github.com/catdad-experiments/libheif-js, https://github.com/strukturag/libheif, https://github.com/strukturag/libde265
+  GNU LGPL 3.0; değiştirilmeden, ayrı dosya olarak dağıtılır. Metin: heif/LICENSE.txt
 Yazı tipi (yazi-*.woff2): Familjen Grotesk, SIL Open Font License 1.1
 İplik katalogları (palet/): Ink/Stitch renk listelerinden uyarlandı — https://github.com/inkstitch/inkstitch
 Marka adları sahiplerine aittir. Bu uygulamanın PFAFF ya da iplik üreticileriyle ilişkisi yoktur.
