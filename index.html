@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fotoğraftan Nakış</title>
+<meta name="description" content="Fotoğrafı cihazından çıkarmadan VP3 nakış desenine çevirir.">
+<meta name="theme-color" content="#1d4a44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon-apple.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-durum="bos">
+<main>
+  <section class="sahne" id="sahne" aria-label="Kasnak görünümü">
+    <div class="dunya" id="dunya">
+      <div class="mat"></div>
+      <div class="kasnak" id="kasnak"><div class="kumas" id="kumas"></div>
+        <canvas id="fotoTuval" class="katman" role="img" aria-label="Fotoğrafın kasnaktaki yeri" hidden></canvas>
+        <canvas id="nakisTuval" class="katman nakis" role="img" aria-label="Nakış önizlemesi" hidden></canvas>
+        <canvas id="yogunlukTuval" class="katman" role="img" aria-label="Yoğunluk haritası" hidden></canvas>
+      </div>
+    </div>
+    <div class="perde" id="perde" hidden></div>
+    <input type="range" id="perdeKolu" class="perdeKolu" min="0" max="100" value="50" aria-label="Fotoğraf ve nakış arasındaki sınır" hidden>
+
+    <div class="bosluk" id="bosluk">
+      <h1>Fotoğraftan nakış</h1>
+      <p>Bir portre ya da evcil hayvan fotoğrafı seç. Kasnağında nasıl duracağını gör, VP3 dosyanı indir.</p>
+      <label class="dugme ana buyuk" for="dosya">Fotoğraf seç</label>
+      <p class="ince" id="bosNot"></p>
+      <button class="duz acik" id="bosKalibrasyon" type="button">Önce kumaşını dene: kalibrasyon deseni</button>
+      <a class="ince" href="LISANSLAR.txt" target="_blank" rel="noopener">Lisanslar</a>
+    </div>
+
+    <div class="gorunum" id="gorunum" role="group" aria-label="Görünüm" hidden>
+      <button type="button" data-gor="nakis" aria-pressed="true">Nakış</button>
+      <button type="button" data-gor="kiyas" aria-pressed="false">Karşılaştır</button>
+      <button type="button" data-gor="yogunluk" aria-pressed="false">Yoğunluk</button>
+    </div>
+    <div class="yakinlik" role="group" aria-label="Yakınlaştırma">
+      <button type="button" id="yakin" aria-label="Yakınlaştır">+</button>
+      <button type="button" id="uzak" aria-label="Uzaklaştır">−</button>
+      <button type="button" id="sigdir" aria-label="Kasnağı sığdır">⤢</button>
+    </div>
+    <p class="gosterge" id="gosterge" hidden></p>
+
+    <div class="calisma" id="calisma" role="status" hidden>
+      <p id="calismaAd">Hazırlanıyor</p>
+      <progress id="calismaCubuk" max="1" value="0"></progress>
+      <p class="ince" id="calismaNot"></p>
+      <button type="button" class="duz" id="iptal">İptal</button>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <header>
+      <strong class="fotoAd" id="fotoAd"></strong>
+      <div class="ustDugme">
+        <button type="button" class="duz" id="kirpAc">Kırp</button>
+        <label class="duz" for="dosya">Başka fotoğraf</label>
+      </div>
+    </header>
+    <div class="sekme" role="tablist">
+      <button type="button" role="tab" id="sekAyar" aria-controls="ayarlar" aria-selected="true">Ayarlar</button>
+      <button type="button" role="tab" id="sekPlan" aria-controls="plan" aria-selected="false" disabled>Dikiş planı</button>
+    </div>
+
+    <form id="ayarlar" role="tabpanel" aria-labelledby="sekAyar">
+      <div id="uyarilar" class="uyarilar"></div>
+      <fieldset><legend>Kasnak</legend>
+        <div class="secim iki">
+          <label><input type="radio" name="kasnak" value="260x200" checked><span>260 × 200 mm</span></label>
+          <label><input type="radio" name="kasnak" value="120x120"><span>120 × 120 mm</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Yöntem</legend>
+        <div class="secim iki" id="yontemler">
+          <label><input type="radio" name="yontem" value="renkli" checked><span>Renkli</span></label>
+          <label><input type="radio" name="yontem" value="sepya"><span>Sepya</span></label>
+          <label><input type="radio" name="yontem" value="gri"><span>Gri</span></label>
+          <label><input type="radio" name="yontem" value="cizgisel"><span>Tek renk çizgisel</span></label>
+        </div>
+        <p class="ince" id="gerekce"></p>
+      </fieldset>
+      <div class="alan"><label for="genislik">Desen genişliği</label><output id="genislikYazi" for="genislik"></output>
+        <input type="range" id="genislik" min="40" max="194" step="1"></div>
+      <div class="alan" id="iplikAlani"><label for="iplik">En çok iplik</label><output id="iplikYazi" for="iplik"></output>
+        <input type="range" id="iplik" min="4" max="20" step="1" value="12"></div>
+      <div class="alan"><label for="palet">İplik kataloğu</label>
+        <select id="palet">
+          <option value="madeira-rayon">Madeira Rayon 40</option>
+          <option value="madeira-polyneon">Madeira Polyneon 40</option>
+          <option value="isacord-polyester">Isacord 40</option>
+          <option value="mettler-poly-sheen">Mettler Poly Sheen</option>
+          <option value="robison-anton-rayon">Robison-Anton Rayon</option>
+          <option value="dosya">Kendi listem (.json, .gpl)</option>
+        </select>
+        <input type="file" id="paletDosya" accept=".json,.gpl" hidden></div>
+      <fieldset><legend>Kumaş rengi</legend>
+        <div class="kumaslar" id="kumaslar"></div>
+      </fieldset>
+      <details id="kalibreli"><summary>Kalibrasyon sonuçların</summary>
+        <p class="ince">Kalibrasyon desenini kendi kumaşın, telan ve ipliğinle dik; seçtiğin karelerin değerini buraya gir.</p>
+        <div class="alan"><label for="sira">Sıra aralığı (A sırası)</label><output id="siraYazi" for="sira"></output>
+          <input type="range" id="sira" min="0.3" max="0.5" step="0.05" value="0.4"></div>
+        <div class="alan"><label for="cekme">Çekme payı (C sırası)</label><output id="cekmeYazi" for="cekme"></output>
+          <input type="range" id="cekme" min="0" max="0.4" step="0.1" value="0.2"></div>
+        <div class="alan"><label for="hiz">Makine hızı</label><output id="hizYazi" for="hiz"></output>
+          <input type="range" id="hiz" min="300" max="1000" step="50" value="600"></div>
+        <button type="button" class="dugme" id="kalibrasyonYap">Kalibrasyon desenini oluştur</button>
+      </details>
+    </form>
+
+    <div id="plan" role="tabpanel" aria-labelledby="sekPlan" hidden>
+      <p class="eski" id="eski" hidden>Ayarlar değişti. Bu plan önceki ayarlara ait.</p>
+      <div id="planHata" class="uyarilar"></div>
+      <dl class="sayilar" id="sayilar"></dl>
+      <div id="aciklama"></div>
+      <h2>İplik sırası</h2>
+      <ol class="iplikler" id="iplikler"></ol>
+      <p class="ince">İplik renkleri kataloğun ekran karşılığıdır; almadan önce kartelayla karşılaştır. Süre tahmindir, makinede ölçülmedi.</p>
+      <div class="indirmeler">
+        <button type="button" class="dugme" id="indirPng">Önizlemeyi indir</button>
+        <button type="button" class="dugme" id="indirRapor">Planı indir</button>
+      </div>
+    </div>
+
+    <footer class="eylem">
+      <button type="button" class="dugme ana" id="olustur">Nakışı oluştur</button>
+      <button type="button" class="dugme ana" id="indirVp3" hidden>VP3 indir</button>
+    </footer>
+  </aside>
+</main>
+<input type="file" id="dosya" accept="image/*" class="gizliDosya">
+
+<dialog id="kirp" aria-labelledby="kirpBaslik">
+  <h2 id="kirpBaslik">Dikilecek alanı seç</h2>
+  <div class="kirpAlan" id="kirpAlan"><canvas id="kirpTuval"></canvas>
+    <div class="cerceve" id="cerceve"><i data-k="sol ust"></i><i data-k="sag ust"></i><i data-k="sol alt"></i><i data-k="sag alt"></i></div></div>
+  <div class="kirpDugme">
+    <button type="button" class="duz" id="kirpYuz">Yüze yaklaş</button>
+    <button type="button" class="duz" id="kirpTum">Tüm fotoğraf</button>
+    <span></span>
+    <button type="button" class="dugme" id="kirpVaz">Vazgeç</button>
+    <button type="button" class="dugme ana" id="kirpTamam">Kırp</button>
+  </div>
+</dialog>
+<div class="bildirim" id="bildirim" role="alert" hidden><span id="bildirimYazi"></span><button type="button" class="duz acik" id="bildirimEylem" hidden></button><button type="button" class="duz acik" id="bildirimKapat">Kapat</button></div>
+<noscript>Bu uygulama JavaScript ile çalışır.</noscript>
+<script type="module" src="uygulama.js"></script>
+</body>
+</html>
