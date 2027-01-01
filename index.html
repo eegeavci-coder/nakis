@@ -32,11 +32,18 @@
     <input type="range" id="perdeKolu" class="perdeKolu" min="0" max="100" value="50" aria-label="Fotoğraf ve nakış arasındaki sınır" hidden>
 
     <div class="bosluk" id="bosluk">
-      <h1>Fotoğraftan nakış</h1>
-      <p>Bir portre ya da evcil hayvan fotoğrafı seç. Kasnağında nasıl duracağını gör, VP3 dosyanı indir.</p>
-      <label class="dugme ana buyuk" for="dosya">Fotoğraf seç</label>
+      <h1>Ne dikelim?</h1>
+      <p>Birini seç, kasnağında nasıl duracağını gör, VP3 dosyanı indir.</p>
+      <button type="button" class="sonIs" id="sonCalisma" hidden><b>Son çalışmaya dön</b><small id="sonAd"></small></button>
+      <div class="baslangic">
+        <label class="dugme buyuk" for="dosya">Fotoğraf<small>portre, hayvan</small></label>
+        <label class="dugme buyuk" for="cizimDosya">Çizim / logo<small>düz renkli resim</small></label>
+        <button type="button" class="dugme buyuk" id="basYazi">Yazı<small>isim, söz, tarih</small></button>
+        <label class="dugme buyuk" for="projeDosya">Kayıtlı proje<small>.nakis dosyası</small></label>
+      </div>
+      <p class="saklanmaz" id="sonNot" role="status" hidden></p>
+      <button type="button" class="dugme" id="guncelle" hidden>Yeni sürüm hazır. Yenile</button>
       <p class="ince" id="bosNot"></p>
-      <label class="duz acik" for="projeDosya">Kayıtlı projeyi aç</label>
       <button class="duz acik" id="bosKalibrasyon" type="button">Önce kumaşını dene: kalibrasyon deseni</button>
       <a class="ince" href="LISANSLAR.txt" target="_blank" rel="noopener">Lisanslar</a>
     </div>
@@ -64,6 +71,10 @@
       <button type="button" id="gercek" aria-label="Gerçek boyut" title="Gerçek boyut">1:1</button>
       <button type="button" id="izgara" aria-label="Milimetre ızgarası" title="Milimetre ızgarası" aria-pressed="true">#</button>
     </div>
+    <div class="ustCubuk" id="ustCubuk">
+      <button type="button" class="basaDon" id="basaDon" aria-label="Geri: başlangıç ekranına dön"><span aria-hidden="true">‹</span>Geri</button>
+      <label class="baska" id="baskaFoto" for="dosya">Başka fotoğraf</label>
+    </div>
     <p class="gosterge" id="gosterge" hidden></p>
 
     <div class="calisma" id="calisma" role="status" hidden>
@@ -86,7 +97,7 @@
             <button type="button" id="projeKaydet">Projeyi kaydet</button>
             <label for="projeDosya" tabindex="0">Proje aç</label>
             <button type="button" id="kirpAc">Fotoğrafı kırp</button>
-            <label for="dosya" tabindex="0">Başka fotoğraf</label>
+            <button type="button" id="menuGuncelle" hidden>Yeni sürüme geç</button>
           </div>
         </details>
       </div>
@@ -97,6 +108,7 @@
       <button type="button" role="tab" id="sekYer" aria-controls="yer" aria-selected="false">Yerleşim</button>
       <button type="button" role="tab" id="sekHat" aria-controls="hat" aria-selected="false">Dış hat</button>
       <button type="button" role="tab" id="sekBolge" aria-controls="bolge" aria-selected="false">Bölge</button>
+      <button type="button" role="tab" id="sekYazi" aria-controls="yazi" aria-selected="false">Yazı</button>
       <button type="button" role="tab" id="sekPlan" aria-controls="plan" aria-selected="false">İplik</button>
     </div>
 
@@ -111,25 +123,42 @@
         </div>
         <p class="ince" id="yatayNot" hidden>Yatay yalnız ekrandaki duruştur. VP3, kasnağın makineye takıldığı dikey duruşa çevrilerek kaydedilir.</p>
       </fieldset>
-      <fieldset><legend>Yöntem</legend>
+      <fieldset id="yontemAlani"><legend>Yöntem</legend>
         <div class="secim iki" id="yontemler">
           <label><input type="radio" name="yontem" value="renkli" checked><span>Renkli</span></label>
           <label><input type="radio" name="yontem" value="sepya"><span>Sepya</span></label>
           <label><input type="radio" name="yontem" value="gri"><span>Gri</span></label>
+          <label><input type="radio" name="yontem" value="ton"><span>Ton portresi</span></label>
           <label><input type="radio" name="yontem" value="cizgisel"><span>Tek renk çizgisel</span></label>
+          <label><input type="radio" name="yontem" value="cizim"><span>Çizim / logo</span></label>
+        </div>
+        <div id="tonAlani" class="dizi" hidden>
+          <p class="ince">İplikler rengine değil açıklığına göre eşleşir; 3-4 iplik yeter. En koyusu göz, kaş ve saça gider.</p>
+          <label class="onay"><input type="checkbox" id="tonKumas"><span>En açık yerlerde kumaşı boş bırak</span></label>
         </div>
         <p class="ince" id="gerekce"></p>
       </fieldset>
-      <div class="alan"><label for="palet">İplik kataloğu</label>
-        <select id="palet">
-          <option value="madeira-rayon">Madeira Rayon 40</option>
-          <option value="madeira-polyneon">Madeira Polyneon 40</option>
-          <option value="isacord-polyester">Isacord 40</option>
-          <option value="mettler-poly-sheen">Mettler Poly Sheen</option>
-          <option value="robison-anton-rayon">Robison-Anton Rayon</option>
-          <option value="dosya">Kendi listem (.json, .gpl)</option>
-        </select>
-        <input type="file" id="paletDosya" accept=".json,.gpl" hidden></div>
+      <fieldset id="cizimAlani" hidden><legend>Çizimin renkleri</legend>
+        <div class="adim">
+          <button type="button" id="renkAz" aria-label="Bir renk azalt">−</button>
+          <output id="renkSayisi"></output>
+          <button type="button" id="renkCok" aria-label="Bir renk artır">+</button>
+          <button type="button" class="duz" id="renkOto" hidden>Bulunan sayıya dön</button>
+        </div>
+        <div class="cizimRenkler" id="cizimRenkler"></div>
+        <p class="ince">Bir renge dokunup ipliğini değiştir. Desendeki başka bir ipliği seçersen iki renk birleşir.</p>
+        <div class="alan" id="boslukAlani"><label for="boslukSec">Zemin renginde kapalı yerler</label><select id="boslukSec"><option value="oto">Otomatik</option><option value="dik">Hepsini dik</option><option value="bos">Kumaş kalsın</option></select></div>
+      </fieldset>
+      <fieldset id="iplikAlani"><legend>İplikler</legend>
+        <p class="ince" id="katalogYazi"></p>
+        <div id="eskiKatalog" class="uyarilar" hidden><p class="uyari" id="eskiKatalogYazi"></p><button type="button" class="dugme" id="cansinaGec">Cansın ipliklerine geç</button></div>
+        <div id="eldeAlani" class="dizi">
+          <button type="button" class="dugme" id="eldeAc">Elimdeki iplikler</button>
+          <label class="onay"><input type="checkbox" id="yalnizElde"><span>Yalnızca elimdekileri kullan</span></label>
+          <label class="onay"><input type="checkbox" id="ozelYok"><span>Özel sipariş iplik kullanma (elimdekiler hariç)</span></label>
+        </div>
+        <div id="eksik" class="uyarilar"></div>
+      </fieldset>
       <fieldset><legend>Kumaş rengi</legend>
         <div class="kumaslar" id="kumaslar"></div>
       </fieldset>
@@ -138,9 +167,16 @@
         <div class="alan"><label for="sira">Sıra aralığı (A sırası)</label><output id="siraYazi" for="sira"></output>
           <input type="range" id="sira" min="0.3" max="0.5" step="0.05" value="0.4"></div>
         <div class="alan"><label for="cekme">Çekme payı (C sırası)</label><output id="cekmeYazi" for="cekme"></output>
-          <input type="range" id="cekme" min="0" max="0.4" step="0.1" value="0.2"></div>
+          <input type="range" id="cekme" min="0" max="0.4" step="0.1" value="0.3"></div>
         <div class="alan"><label for="hiz">Makine hızı</label><output id="hizYazi" for="hiz"></output>
           <input type="range" id="hiz" min="300" max="1000" step="50" value="600"></div>
+        <p class="ince">İğne aynı yere çok sık girerse kumaş delinebilir. Aşağıdaki sınırlar tahmindir, kumaşta doğrulanmadı; deneme dikişine göre değiştir.</p>
+        <div class="alan"><label for="igneUyari">1 mm'de iğne girişi: işaretle</label><output id="igneUyariYazi" for="igneUyari"></output>
+          <input type="range" id="igneUyari" min="8" max="24" step="1" value="12"></div>
+        <div class="alan"><label for="igneEngel">1 mm'de iğne girişi: kaydetme</label><output id="igneEngelYazi" for="igneEngel"></output>
+          <input type="range" id="igneEngel" min="16" max="60" step="1" value="30"></div>
+        <div class="alan"><label for="igneDelik">Aynı deliğe giriş: kaydetme</label><output id="igneDelikYazi" for="igneDelik"></output>
+          <input type="range" id="igneDelik" min="5" max="20" step="1" value="10"></div>
         <button type="button" class="dugme" id="kalibrasyonYap">Kalibrasyon desenini oluştur</button>
       </details>
     </form>
@@ -150,7 +186,7 @@
         <div class="alan"><label for="en">En (mm)</label><input type="number" id="en" min="20" max="400" step="0.5" inputmode="decimal"></div>
         <div class="alan"><label for="boy">Boy (mm)</label><input type="number" id="boy" min="20" max="400" step="0.5" inputmode="decimal"></div>
       </div>
-      <label class="onay"><input type="checkbox" id="kilit" checked><span>Oranı koru</span></label>
+      <label class="onay" id="kilitAlani"><input type="checkbox" id="kilit" checked><span>Oranı koru</span></label>
       <p class="ince">Ölçü değişince dikişler esnetilmez; desen yeni ölçüye göre baştan dikilir, yoğunluk ve dikiş boyu aynı kalır.</p>
       <div class="ikili">
         <div class="alan"><label for="konumX">Sağa (mm)</label><input type="number" id="konumX" step="0.5" inputmode="decimal"></div>
@@ -195,6 +231,7 @@
           </div>
         </fieldset>
         <fieldset><legend>Nereye</legend><div class="hatBolge" id="hatBolge"></div></fieldset>
+        <div class="uyarilar" id="hatUyari"></div>
         <p class="ince" id="hatNot">Dış hat en son dikilir. Satenin altına alt dikiş konur ve çekme payı iki yana eklenir; bu yüzden dosyada seçtiğin kalınlıktan biraz geniş görünür.</p>
       </div>
     </form>
@@ -228,6 +265,38 @@
       </div>
     </form>
 
+    <form id="yazi" class="govde" role="tabpanel" aria-labelledby="sekYazi" hidden>
+      <div class="yaziListe" id="yaziListe" role="listbox" aria-label="Yazılar"></div>
+      <button type="button" class="dugme" id="yaziEkle">Yazı ekle</button>
+      <div id="yaziAyar" class="dizi" hidden>
+        <div class="alan"><label for="yaziMetin">Metin</label><button type="button" class="duz" id="yaziBuyuk">BÜYÜK HARF YAP</button><textarea id="yaziMetin" rows="2" maxlength="200" placeholder="Buraya yaz" autocomplete="off" spellcheck="false"></textarea></div>
+        <div class="uyarilar" id="yaziUyari"></div>
+        <fieldset><legend>Yazı tipi</legend><div class="secim iki tipler" id="yaziTipler"></div></fieldset>
+        <div class="alan"><label for="yaziBoy">Büyük harf boyu (mm)</label><input type="number" id="yaziBoy" min="3" max="120" step="0.5" inputmode="decimal">
+          <input type="range" id="yaziBoyKolu" min="3" max="80" step="0.5" aria-label="Büyük harf boyu"></div>
+        <div class="alan"><label for="yaziHarfAra">Harf aralığı</label><output id="yaziHarfAraYazi" for="yaziHarfAra"></output><input type="range" id="yaziHarfAra" min="-2" max="10" step="0.1"></div>
+        <div class="alan" id="yaziSatirAlani"><label for="yaziSatirAra">Satır aralığı</label><output id="yaziSatirAraYazi" for="yaziSatirAra"></output><input type="range" id="yaziSatirAra" min="0.7" max="2" step="0.05"></div>
+        <fieldset id="yaziHizaAlani"><legend>Hizalama</legend>
+          <div class="secim uc">
+            <label><input type="radio" name="yaziHiza" value="sol"><span>Sola</span></label>
+            <label><input type="radio" name="yaziHiza" value="orta" checked><span>Ortaya</span></label>
+            <label><input type="radio" name="yaziHiza" value="sag"><span>Sağa</span></label>
+          </div>
+        </fieldset>
+        <div class="alan"><label for="yaziKavis">Kavis</label><output id="yaziKavisYazi" for="yaziKavis"></output><input type="range" id="yaziKavis" min="-180" max="180" step="5"></div>
+        <div class="alan"><label for="yaziAci">Açı (derece)</label><input type="number" id="yaziAci" min="-180" max="180" step="1" inputmode="decimal">
+          <input type="range" id="yaziAciKolu" min="-180" max="180" step="1" aria-label="Yazının açısı"></div>
+        <div class="iplikAlani"><span>İplik</span><button type="button" class="iplikDugme" id="yaziIplik"></button></div>
+        <div><label class="onay"><input type="checkbox" id="yaziHat"><span>Harflerin çevresine dış hat</span></label>
+          <button type="button" class="iplikDugme" id="yaziHatIplik" hidden></button></div>
+        <p class="ince">Resimde yazıyı sürükle; köşesinden ölçekle, üstündeki daireden döndür. Ölçü değişince dikişler yeniden hesaplanır.</p>
+        <div class="ikili">
+          <button type="button" class="dugme" id="yaziOrtala">Ortala</button>
+          <button type="button" class="dugme" id="yaziSil">Yazıyı sil</button>
+        </div>
+      </div>
+    </form>
+
     <div id="plan" class="govde" role="tabpanel" aria-labelledby="sekPlan" hidden>
       <fieldset id="iplikSayisi"><legend>En çok iplik</legend>
         <div class="secim uc">
@@ -237,13 +306,21 @@
         </div>
       </fieldset>
       <div id="planHata" class="uyarilar"></div>
+      <div id="takmaAlani" class="takmaAlani" hidden>
+        <strong id="takmaYazisi"></strong>
+        <div class="uyarilar" id="takmaUyarisi"></div>
+        <label class="onay"><input type="checkbox" id="azTak"><span>Takmayı azalt: küçük tekrarları birleştir</span></label>
+      </div>
       <div id="planIc" hidden>
         <h2>Dikiş sırası</h2>
         <p class="ince">İpliğin adına dokunup başka iplik seç ya da iki ipliği birleştir. Oklar sırayı değiştirir.</p>
         <ol class="iplikler" id="iplikler"></ol>
         <button type="button" class="duz" id="iplikSifirla">İplikleri yeniden otomatik seç</button>
+        <h2>Alışveriş listesi</h2>
+        <p class="ince">Her iplik bir kez yazılır; metre tahmindir ve yalnız üst ipliktir. Elinde olanı işaretle.</p>
+        <ul class="alisveris" id="alisveris"></ul>
         <div id="aciklama"></div>
-        <p class="ince">İplik renkleri kataloğun ekran karşılığıdır; almadan önce kartelayla karşılaştır. Süre tahmindir, makinede ölçülmedi.</p>
+        <p class="ince">İplik renkleri kartela fotoğrafından ölçüldü, yaklaşıktır; almadan önce gerçek iplikle karşılaştır. Süre tahmindir, makinede ölçülmedi.</p>
         <div class="indirmeler">
           <button type="button" class="dugme" id="indirPng">Önizlemeyi indir</button>
           <button type="button" class="dugme" id="indirRapor">Planı indir</button>
@@ -254,13 +331,25 @@
 
     <p class="engel" id="engel" role="status" hidden></p>
     <footer class="eylem">
+      <button type="button" class="dugme" id="engelSigdir" hidden>Kasnağa sığdır</button>
       <button type="button" class="dugme ana" id="olustur">Nakışı oluştur</button>
       <button type="button" class="dugme ana" id="indirVp3" hidden>VP3 indir</button>
     </footer>
   </aside>
 </main>
 <input type="file" id="dosya" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" class="gizliDosya">
+<input type="file" id="cizimDosya" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" class="gizliDosya">
 <input type="file" id="projeDosya" class="gizliDosya">
+
+<dialog id="cikis" aria-labelledby="cikisBaslik">
+  <h2 id="cikisBaslik">Değişiklikler kaydedilmedi</h2>
+  <p id="cikisYazi"></p>
+  <div class="cikisDugme">
+    <button type="button" class="dugme ana" id="cikisKaydet">Projeyi kaydet</button>
+    <button type="button" class="dugme" id="cikisKaydetme">Kaydetmeden çık</button>
+    <button type="button" class="dugme" id="cikisVaz">Vazgeç</button>
+  </div>
+</dialog>
 
 <dialog id="iplikSec" aria-labelledby="iplikBaslik">
   <h2 id="iplikBaslik"></h2>
@@ -272,6 +361,13 @@
     <p class="ince" id="iplikYok">Bu adla iplik yok.</p>
   </div>
   <div class="kirpDugme"><span></span><button type="button" class="dugme" id="iplikVaz">Vazgeç</button></div>
+</dialog>
+<dialog id="eldeSec" aria-labelledby="eldeBaslik">
+  <h2 id="eldeBaslik">Elimdeki iplikler</h2>
+  <p class="ince" id="eldeSayi" role="status"></p>
+  <div class="iplikUst"><input type="search" id="eldeAra" placeholder="Kod ya da ad ara" aria-label="Elimdeki ipliklerde ara"><label class="onay"><input type="checkbox" id="eldeYalniz"><span>Yalnız işaretliler</span></label></div>
+  <div class="iplikKaydir"><div class="iplikIzgara" id="eldeListe"></div><p class="ince" id="eldeYok">Bu adla iplik yok.</p></div>
+  <div class="kirpDugme"><button type="button" class="duz" id="eldeTemizle">Tüm işaretleri kaldır</button><span></span><button type="button" class="dugme" id="eldeVaz">Vazgeç</button><button type="button" class="dugme ana" id="eldeTamam">Tamam</button></div>
 </dialog>
 <dialog id="kirp" aria-labelledby="kirpBaslik">
   <h2 id="kirpBaslik">Dikilecek alanı seç</h2>
